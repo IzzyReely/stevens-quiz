@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="My Bible Quiz - 50 questions on the life of Jesus, from baptism to ascension. Enter your name and test what you know!" />
+  <meta name="description" content="My Bible Quiz - choose a Christadelphian Bible quiz on the life of Jesus. Enter your name and test what you know!" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-title" content="My Bible Quiz" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="My Bible Quiz" />
   <meta property="og:title" content="My Bible Quiz" />
-  <meta property="og:description" content="50 questions on the life of Jesus - from baptism to ascension. How well do you know the story?" />
+  <meta property="og:description" content="Choose a quiz on the life of Jesus and Christadelphian beliefs. How well do you know the story?" />
   <meta property="og:url" content="https://mybiblequiz.pages.dev/" />
   <meta property="og:image" content="https://mybiblequiz.pages.dev/og-image.png" />
   <meta property="og:image:secure_url" content="https://mybiblequiz.pages.dev/og-image.png" />
@@ -26,7 +26,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="My Bible Quiz" />
-  <meta name="twitter:description" content="50 questions on the life of Jesus - from baptism to ascension. How well do you know the story?" />
+  <meta name="twitter:description" content="Choose a quiz on the life of Jesus and Christadelphian beliefs. How well do you know the story?" />
   <meta name="twitter:image" content="https://mybiblequiz.pages.dev/og-image.png" />
   <meta name="twitter:image:alt" content="My Bible Quiz - free Bible quiz with 50 questions" />
 
@@ -496,7 +496,110 @@
       color: var(--primary-dark);
     }
 
-    /* ========== FOOTER HINT ========== */
+
+    /* ========== QUIZ PICKER ========== */
+    .quiz-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+      text-align: left;
+    }
+
+    .quiz-picker-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .quiz-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.12s ease,
+        box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .quiz-choice:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .quiz-choice:hover {
+        border-color: var(--primary-soft);
+        background: #eef2ff;
+      }
+    }
+
+    .quiz-choice:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+
+    .quiz-choice-emoji {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      background: var(--primary-soft);
+      border-radius: 12px;
+    }
+
+    .quiz-choice-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quiz-choice-title {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+
+    .quiz-choice-desc {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .quiz-choice-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
     /* Larger phones / tablets */
     @media (min-width: 480px) {
       .card { padding: 32px 28px; }
@@ -520,13 +623,8 @@
         <span class="start-emoji" aria-hidden="true">📖</span>
         <h1 class="quiz-title">My Bible Quiz</h1>
         <p class="quiz-desc">
-          A Bible quiz on the life of Jesus - from his baptism to his ascension.
-          Test what you know!
+          Choose a quiz, enter your name, and test what you know about the life of Jesus.
         </p>
-        <div class="quiz-meta">
-          <span aria-hidden="true">✨</span>
-          <span id="start-count">50 questions</span>
-        </div>
         <div class="name-field">
           <label for="player-name">What's your name?</label>
           <input
@@ -536,14 +634,14 @@
             placeholder="Type your name here"
             maxlength="30"
             autocomplete="given-name"
-            enterkeyhint="go"
+            enterkeyhint="done"
             autocapitalize="words"
           />
           <p class="name-hint" id="name-hint" role="alert">Please enter your name to start.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-start">
-          Start Quiz
-        </button>
+        <div class="quiz-picker" id="quiz-picker" aria-label="Choose a quiz">
+          <!-- filled by JS -->
+        </div>
       </div>
     </section>
 
@@ -593,27 +691,33 @@
 
   <script>
     /* =========================================================
-       QUIZ DATA - edit this array to change questions.
+       QUIZ DATA - edit this array to add/change quizzes.
+       Each quiz needs: id, title, description, emoji, questions[]
        Each question needs:
          question : string
          options  : array of 4 strings (A-D)
          answer   : index of the correct option (0=A, 1=B, 2=C, 3=D)
        ========================================================= */
-    const QUIZ_TITLE = "My Bible Quiz";
-    const QUIZ_DESCRIPTION =
-      "A Bible quiz on the life of Jesus - from his baptism to his ascension. Test what you know!";
+    const SITE_TITLE = "My Bible Quiz";
+    const SITE_DESCRIPTION =
+      "Choose a quiz, enter your name, and test what you know about the life of Jesus.";
 
-    const questions = [
-      // ----- Part 1: Baptism and the Temptation -----
+    const quizzes = [
+      {
+        id: "baptism-to-ascension",
+        title: "Baptism to Ascension",
+        description: "The life of Jesus from his baptism through to his ascension - 50 questions.",
+        emoji: "✨",
+        questions: [
       {
         question: "Where was Jesus baptised by John the Baptist?",
         options: [
           "The Sea of Galilee",
           "The Jordan River",
           "The Pool of Siloam",
-          "The Mediterranean Sea"
+          "The Mediterranean Sea",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Christadelphians believe baptism must be done by which method, as shown in Jesus' baptism?",
@@ -621,9 +725,9 @@
           "Sprinkling water on the forehead",
           "Pouring water over the head",
           "Complete immersion in water",
-          "A purely spiritual blessing without water"
+          "A purely spiritual blessing without water",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "What descended upon Jesus immediately after his baptism?",
@@ -631,9 +735,9 @@
           "A crown of gold",
           "The Holy Spirit in the bodily shape of a dove",
           "A cloud of thick darkness",
-          "An angel with a flaming sword"
+          "An angel with a flaming sword",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "In Christadelphian theology, what did the voice from heaven at Jesus' baptism (\"This is my beloved Son\") primarily signify?",
@@ -641,9 +745,9 @@
           "That Jesus was God Himself in human form",
           "That Jesus was a second person in a Trinity",
           "God's public declaration of His begotten Son, the promised Messiah",
-          "That Jesus had existed from the beginning of time"
+          "That Jesus had existed from the beginning of time",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "How many days did Jesus fast in the wilderness during his temptation?",
@@ -651,9 +755,9 @@
           "7 days",
           "12 days",
           "40 days",
-          "50 days"
+          "50 days",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "Christadelphians believe the \"diabolos\" (devil) that tempted Jesus represents what?",
@@ -661,9 +765,9 @@
           "A literal fallen angel with horns and a pitchfork",
           "The personified external and internal human desires and fleshly mind",
           "A supernatural cosmic rebel king",
-          "A phantom illusion created by the Romans"
+          "A phantom illusion created by the Romans",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "How did Jesus answer every temptation presented to him in the wilderness?",
@@ -671,9 +775,9 @@
           "By calling down lightning from heaven",
           "By quoting the Old Testament Scriptures",
           "By ignoring the voice completely",
-          "By consulting with his disciples"
+          "By consulting with his disciples",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Christadelphians emphasize that Jesus could be tempted because he possessed what nature?",
@@ -681,21 +785,19 @@
           "Immortal and divine nature that could not sin",
           "An angelic nature free from physical needs",
           "The same mortal, fallen human nature as all human beings",
-          "A unique third type of nature that felt no real pain"
+          "A unique third type of nature that felt no real pain",
         ],
-        answer: 2 // C
+        answer: 2
       },
-
-      // ----- Part 2: The Ministry and Signs -----
       {
         question: "What was Jesus' very first recorded miracle, performed at a wedding?",
         options: [
           "Feeding the five thousand",
           "Walking on the water",
           "Turning water into wine",
-          "Healing a leper"
+          "Healing a leper",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "Where did this first miracle take place?",
@@ -703,9 +805,9 @@
           "Nazareth",
           "Cana of Galilee",
           "Jerusalem",
-          "Capernaum"
+          "Capernaum",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "According to Christadelphian understanding, what was the primary purpose of the Holy Spirit gifts given to Jesus?",
@@ -713,9 +815,9 @@
           "To show he was a magician",
           "To do the will of His Father and witness to the truth of His word",
           "To build an earthly palace",
-          "To overthrow the Roman army by force"
+          "To overthrow the Roman army by force",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Which radical message did Jesus constantly preach, forming the core of Christadelphian hope?",
@@ -723,9 +825,9 @@
           "The Gospel of going to heaven at death",
           "The Gospel of the Kingdom of God and the name of Jesus Christ",
           "The Gospel of political revolution against Rome",
-          "The Gospel of immediate financial prosperity"
+          "The Gospel of immediate financial prosperity",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Whom did Jesus raise from the dead at Bethany after he had been in the grave four days?",
@@ -733,9 +835,9 @@
           "Jairus' daughter",
           "The widow's son at Nain",
           "Lazarus",
-          "Tabitha"
+          "Tabitha",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "When Jesus healed the paralytic lowered through the roof, what did he do first that angered the scribes?",
@@ -743,9 +845,9 @@
           "He asked for money",
           "He forgave the man's sins",
           "He told him to remain still",
-          "He blamed the man's parents"
+          "He blamed the man's parents",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "In Christadelphian belief, Jesus' healing of the sick was a foretaste of what future event?",
@@ -753,9 +855,9 @@
           "The complete destruction of the earth",
           "The restoration of all things in the future Kingdom on earth",
           "A permanent health movement in the first century",
-          "The ascension of all believers to the sky"
+          "The ascension of all believers to the sky",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What did Jesus do before feeding the 5,000 with five loaves and two fish?",
@@ -763,21 +865,19 @@
           "He demanded a sacrifice",
           "He gave thanks to God",
           "He hid the food from the crowd",
-          "He sent the disciples away"
+          "He sent the disciples away",
         ],
-        answer: 1 // B
+        answer: 1
       },
-
-      // ----- Part 3: Parables and Teachings -----
       {
         question: "In the Parable of the Sower, what does the \"seed\" represent?",
         options: [
           "Money given to the poor",
           "The Word of God / the word of the Kingdom",
           "Human souls",
-          "Faith healing"
+          "Faith healing",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What is the central theme of the Olivet Prophecy (Matthew 24)?",
@@ -785,9 +885,9 @@
           "The end of the physical planet earth",
           "The destruction of Jerusalem and the signs of Christ's return",
           "The history of the Babylonian Empire",
-          "The rules for temple worship"
+          "The rules for temple worship",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "In Christadelphian doctrine, when Jesus talks about \"Gehenna\" (often translated as hell), what is he referring to?",
@@ -795,9 +895,9 @@
           "A literal underground place of eternal fire and torture by devils",
           "A valley outside Jerusalem used as a rubbish dump, representing utter destruction",
           "A temporary purgatory for cleansing sins",
-          "A state of mind when someone is angry"
+          "A state of mind when someone is angry",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What did Jesus say was the first and greatest commandment?",
@@ -805,9 +905,9 @@
           "To fast twice a week",
           "To give tithes of everything",
           "To love the Lord your God with all your heart, soul, and mind",
-          "To build large synagogues"
+          "To build large synagogues",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "What did Jesus tell Nicodemus a man must do to see the Kingdom of God?",
@@ -815,9 +915,9 @@
           "Join the Sanhedrin",
           "Be born again of water and the Spirit",
           "Pay a temple tax",
-          "Memorise the Torah"
+          "Memorise the Torah",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "In the Parable of the Prodigal Son, who does the father represent?",
@@ -825,9 +925,9 @@
           "The High Priest",
           "God, who eagerly forgives repentant sinners",
           "The Roman Emperor",
-          "John the Baptist"
+          "John the Baptist",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "When Jesus said \"Blessed are the meek\", what did he say they would inherit?",
@@ -835,21 +935,19 @@
           "Heaven",
           "The earth",
           "Purgatory",
-          "Outer space"
+          "Outer space",
         ],
-        answer: 1 // B
+        answer: 1
       },
-
-      // ----- Part 4: The Final Week and Gethsemane -----
       {
         question: "What animal did Jesus ride into Jerusalem during his triumphal entry?",
         options: [
           "A white war horse",
           "A camel",
           "A donkey's colt",
-          "A chariot drawn by oxen"
+          "A chariot drawn by oxen",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "Why did Jesus drive the buyers and sellers out of the Temple?",
@@ -857,9 +955,9 @@
           "They were not paying Roman taxes",
           "They had turned his Father's house into a \"den of thieves\"",
           "He wanted the space for a political rally",
-          "They were using the wrong coins"
+          "They were using the wrong coins",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "During the Last Supper, Jesus broke bread and poured wine. What do Christadelphians believe these emblems represent?",
@@ -867,9 +965,9 @@
           "The literal transformed flesh and blood of Jesus (Transubstantiation)",
           "Symbols remembering Christ's sacrificed body and shed blood",
           "A magic ritual to guarantee salvation",
-          "A standard cultural meal with no deep meaning"
+          "A standard cultural meal with no deep meaning",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Which disciple agreed to betray Jesus for thirty pieces of silver?",
@@ -877,9 +975,9 @@
           "Peter",
           "John",
           "Judas Iscariot",
-          "Thomas"
+          "Thomas",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "Where did Jesus go to pray in deep agony before his arrest?",
@@ -887,9 +985,9 @@
           "The Mount of Olives / Garden of Gethsemane",
           "Mount Sinai",
           "The Temple Sanctuary",
-          "The wilderness of Judea"
+          "The wilderness of Judea",
         ],
-        answer: 0 // A
+        answer: 0
       },
       {
         question: "What did Jesus pray in Gethsemane that highlights his submission to God?",
@@ -897,9 +995,9 @@
           "\"Save my life at all costs\"",
           "\"Not my will, but thine, be done\"",
           "\"Destroy my enemies immediately\"",
-          "\"Let me return to heaven now\""
+          "\"Let me return to heaven now\"",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Christadelphians view Christ's struggle in Gethsemane as the ultimate battle between what?",
@@ -907,9 +1005,9 @@
           "Jesus and a physical devil standing next to him",
           "His human will (the flesh) and complete submission to God's will (the spirit)",
           "The angels and the Roman soldiers",
-          "The Pharisees and the Sadducees"
+          "The Pharisees and the Sadducees",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Which disciple drew a sword and cut off the ear of the High Priest's servant?",
@@ -917,21 +1015,19 @@
           "Andrew",
           "Simon Peter",
           "Judas",
-          "Bartholomew"
+          "Bartholomew",
         ],
-        answer: 1 // B
+        answer: 1
       },
-
-      // ----- Part 5: The Trial and Crucifixion -----
       {
         question: "Who was the Roman governor who condemned Jesus to be crucified?",
         options: [
           "Herod Antipas",
           "Pontius Pilate",
           "Caesar Augustus",
-          "Quirinius"
+          "Quirinius",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What charge did the Jewish Sanhedrin use to condemn Jesus to death?",
@@ -939,9 +1035,9 @@
           "Theft",
           "Blasphemy (claiming to be the Son of God)",
           "Roman tax evasion",
-          "Murder"
+          "Murder",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What criminal did the crowd choose to release instead of Jesus?",
@@ -949,9 +1045,9 @@
           "Barabbas",
           "Barnabas",
           "Stephen",
-          "Cornelius"
+          "Cornelius",
         ],
-        answer: 0 // A
+        answer: 0
       },
       {
         question: "Where was Jesus crucified?",
@@ -959,9 +1055,9 @@
           "Mount Zion",
           "Golgotha (Calvary)",
           "The Mount of Transfiguration",
-          "Bethlehem"
+          "Bethlehem",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "According to Christadelphian doctrine, why did Jesus have to die?",
@@ -969,9 +1065,9 @@
           "To appease an angry God who wanted to punish someone",
           "To condemn sin in human flesh and open a way of salvation through resurrection",
           "Simply as an accidental political execution",
-          "To pay a literal ransom price to a supernatural devil"
+          "To pay a literal ransom price to a supernatural devil",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What did the Roman soldiers place on Jesus' head to mock him?",
@@ -979,9 +1075,9 @@
           "A crown of thorns",
           "A laurel wreath",
           "A golden helmet",
-          "A silk turban"
+          "A silk turban",
         ],
-        answer: 0 // A
+        answer: 0
       },
       {
         question: "What sign was written over Jesus on the cross?",
@@ -989,9 +1085,9 @@
           "\"This is a Roman Rebel\"",
           "\"The Prophet of Nazareth\"",
           "\"JESUS OF NAZARETH THE KING OF THE JEWS\"",
-          "\"Blasphemer against Moses\""
+          "\"Blasphemer against Moses\"",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "What occurred from the sixth hour to the ninth hour while Jesus hung on the cross?",
@@ -999,9 +1095,9 @@
           "A great fire",
           "Darkness over all the land",
           "A violent snowstorm",
-          "An angelic choir appeared"
+          "An angelic choir appeared",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What were Jesus' final words before he died on the cross?",
@@ -1009,21 +1105,19 @@
           "\"I will come back tomorrow\"",
           "\"It is finished\"",
           "\"Save me from this cross\"",
-          "\"Rome will fall\""
+          "\"Rome will fall\"",
         ],
-        answer: 1 // B
+        answer: 1
       },
-
-      // ----- Part 6: Resurrection and Ascension -----
       {
         question: "Who requested the body of Jesus from Pilate to bury it in his own new tomb?",
         options: [
           "Nicodemus",
           "Joseph of Arimathea",
           "Simon of Cyrene",
-          "Lazarus"
+          "Lazarus",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "On which day of the week did Jesus rise from the dead?",
@@ -1031,9 +1125,9 @@
           "The Sabbath (Saturday)",
           "The first day of the week (Sunday)",
           "The preparation day (Friday)",
-          "The mid-week day (Wednesday)"
+          "The mid-week day (Wednesday)",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "Christadelphians believe that between his death and resurrection, Jesus was:",
@@ -1041,9 +1135,9 @@
           "Preaching to souls in a conscious underworld hell",
           "Fully alive in heaven with God",
           "Dead, unconscious, and decaying in the tomb (the sleep of death)",
-          "Reincarnated into a spirit body"
+          "Reincarnated into a spirit body",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "Who were the first witnesses to find the empty tomb and see the resurrected Christ?",
@@ -1051,9 +1145,9 @@
           "Peter and John",
           "The Roman guards",
           "Mary Magdalene and other women",
-          "The High Priests"
+          "The High Priests",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "Which disciple refused to believe Jesus was raised until he saw the nail prints in his hands?",
@@ -1061,9 +1155,9 @@
           "Thomas",
           "Peter",
           "Matthew",
-          "Simon the Zealot"
+          "Simon the Zealot",
         ],
-        answer: 0 // A
+        answer: 0
       },
       {
         question: "When Jesus appeared to his disciples, how did he prove he was not a phantom or spirit, matching Christadelphian belief in a literal bodily resurrection?",
@@ -1071,9 +1165,9 @@
           "He walked through a wall without touching it",
           "He told them to touch his flesh and bones, and he ate fish before them",
           "He disappeared instantly into a cloud",
-          "He spoke in an echoey voice"
+          "He spoke in an echoey voice",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "On the road to which village did Jesus walk and explain the Old Testament prophecies about himself to two disciples?",
@@ -1081,9 +1175,9 @@
           "Jericho",
           "Emmaus",
           "Damascus",
-          "Joppa"
+          "Joppa",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "How many days did Jesus remain on earth appearing to his disciples after his resurrection?",
@@ -1091,9 +1185,9 @@
           "7 days",
           "12 days",
           "40 days",
-          "50 days"
+          "50 days",
         ],
-        answer: 2 // C
+        answer: 2
       },
       {
         question: "From which location did Jesus ascend into heaven?",
@@ -1101,9 +1195,9 @@
           "The Temple Mount",
           "The Mount of Olives",
           "The banks of the Jordan River",
-          "The top of Mount Hermon"
+          "The top of Mount Hermon",
         ],
-        answer: 1 // B
+        answer: 1
       },
       {
         question: "What did the two men in white apparel (angels) promise the disciples as Jesus ascended?",
@@ -1111,9 +1205,519 @@
           "That believers would join Jesus in heaven immediately when they die",
           "That Jesus would never return to earth again",
           "That this same Jesus would return in like manner as they saw him go",
-          "That Jerusalem would be destroyed the next day"
+          "That Jerusalem would be destroyed the next day",
         ],
-        answer: 2 // C
+        answer: 2
+      },
+        ]
+      },
+      {
+        id: "beliefs-baptism-to-death",
+        title: "Beliefs: Baptism to Death",
+        description: "Christadelphian beliefs on Jesus from baptism through his death - 50 questions.",
+        emoji: "✝️",
+        questions: [
+      {
+        question: "Christadelphians believe Jesus inherited \"sinful flesh\" from Mary. At his baptism, what did the descending of the Holy Spirit primarily empower him to do?",
+        options: [
+          "Eradicate his own inherited human nature instantly",
+          "Begin his ministry with the power of the Father without changing his nature",
+          "Prove he was a pre-existent divine being",
+          "Grant him immunity from experiencing temptation",
+        ],
+        answer: 1
+      },
+      {
+        question: "Following his baptism, Jesus was led into the wilderness to be tempted. How do Christadelphians traditionally interpret the \"devil\" or \"satan\" in this context?",
+        options: [
+          "A literal supernatural fallen angel whispering external thoughts",
+          "A personification of the Roman authorities testing his allegiance",
+          "The personification of human nature and Jesus's own internal struggles",
+          "A physical manifestation of a localized wilderness demon",
+        ],
+        answer: 2
+      },
+      {
+        question: "When Jesus was tempted to turn stones into bread, which Old Testament book did he quote to overcome the trial?",
+        options: [
+          "Genesis",
+          "Deuteronomy",
+          "Isaiah",
+          "Psalms",
+        ],
+        answer: 1
+      },
+      {
+        question: "In Christadelphian theology, Jesus is recognized as the \"Son of God\" and the \"Son of Man.\" What does \"Son of Man\" primarily emphasize?",
+        options: [
+          "His physical origin from a human father",
+          "His total share in the weak, mortal nature of mankind",
+          "His title as a political ruler over Israel",
+          "His cosmic pre-existence before the creation of Adam",
+        ],
+        answer: 1
+      },
+      {
+        question: "During his ministry, Jesus performed many miracles. What do Christadelphians believe was the primary purpose of these signs?",
+        options: [
+          "To show that natural laws do not apply to God's creation",
+          "To prove Jesus was physically God Himself in human form",
+          "To witness to the truth of his message and foreshadow the coming Kingdom",
+          "To permanently eliminate sickness from first-century Judea",
+        ],
+        answer: 2
+      },
+      {
+        question: "Christadelphians strongly emphasize the \"Gospel of the Kingdom.\" When Jesus preached this Gospel, what did it fundamentally concern?",
+        options: [
+          "An immortal soul going to heaven immediately after death",
+          "The literal restoration of the Throne of David on a purified earth",
+          "A spiritual kingdom existing exclusively within the hearts of believers",
+          "The ultimate destruction of the physical planet earth",
+        ],
+        answer: 1
+      },
+      {
+        question: "In John 3, Jesus tells Nicodemus that one must be \"born of water and of the Spirit.\" How do Christadelphians interpret \"born of water\"?",
+        options: [
+          "The literal physical birth from a mother's womb",
+          "Full adult immersion in water (baptism) upon confession of faith",
+          "The sprinkling of infants to wash away original sin guilt",
+          "A metaphorical cleansing using the spoken words of the Law",
+        ],
+        answer: 1
+      },
+      {
+        question: "Jesus frequently clashed with the Pharisees over the Sabbath. What is the Christadelphian view regarding the keeping of the literal seventh-day Sabbath today?",
+        options: [
+          "It is mandatory for all believers as part of the eternal Ten Commandments",
+          "It was fulfilled in Christ and is not binding under the New Covenant",
+          "It should be observed on Sunday instead of Saturday",
+          "It is only required for believers of literal Jewish descent",
+        ],
+        answer: 1
+      },
+      {
+        question: "When Jesus stated, \"Before Abraham was, I am\" (John 8:58), how do Christadelphians interpret his meaning?",
+        options: [
+          "Jesus existed physically as an angel before Abraham was born",
+          "Jesus was the second person of a co-eternal Trinity",
+          "Jesus existed in the foreknowledge, purpose, and plan of God from the beginning",
+          "Jesus was claiming to be the literal, uncreated Father Yahweh",
+        ],
+        answer: 2
+      },
+      {
+        question: "In the Sermon on the Mount, Jesus spoke about the \"meek inheriting the earth.\" How does this align with Christadelphian eschatology?",
+        options: [
+          "Believers will live on earth for 1,000 years, then move to heaven permanently",
+          "The earth is a temporary testing ground, and the reward is strictly spiritual",
+          "The righteous will literally live and reign on a renewed earth eternally",
+          "The earth will be completely annihilated and replaced by a non-physical realm",
+        ],
+        answer: 2
+      },
+      {
+        question: "Christadelphians reject the orthodox doctrine of the Trinity. How do they view the Holy Spirit that operated through Jesus during his ministry?",
+        options: [
+          "A distinct, co-equal divine person with a unique mind",
+          "The literal, personal presence of the angel Gabriel",
+          "God's radiant power and energy by which He fills all space and performs His will",
+          "A secondary god created by the Father to assist Jesus",
+        ],
+        answer: 2
+      },
+      {
+        question: "When Jesus healed the paralytic and said, \"Your sins are forgiven,\" the scribes accused him of blasphemy. Why, in the Christadelphian view, did Jesus have authority to forgive sins?",
+        options: [
+          "Because he was God Himself incarnate",
+          "Because the Father had uniquely invested His authority and name in His Son",
+          "Because Jesus had never possessed human flesh",
+          "Because the Mosaic Law gave all prophets the power to forgive sins",
+        ],
+        answer: 1
+      },
+      {
+        question: "During his transfiguration, Jesus spoke with Moses and Elijah. What do Christadelphians believe about the state of Moses and Elijah during this event?",
+        options: [
+          "They were alive in heaven and flew down to meet Jesus",
+          "They were disembodied spirits living in a temporary purgatory",
+          "It was a vision representing the Law and the Prophets pointing to Christ's future glory",
+          "They had already been raised from the dead with immortal bodies",
+        ],
+        answer: 2
+      },
+      {
+        question: "Jesus said, \"I and my Father are one\" (John 10:30). According to Christadelphian teaching, what type of oneness is Jesus referring to?",
+        options: [
+          "Oneness of literal substance, essence, and co-equality",
+          "Oneness of mind, purpose, character, and mission",
+          "Oneness of physical body and identity",
+          "Oneness through a shared pre-existent history",
+        ],
+        answer: 1
+      },
+      {
+        question: "When Jesus raised Lazarus from the dead, he referred to death as a \"sleep.\" How does this reflect the Christadelphian doctrine of \"soul sleep\"?",
+        options: [
+          "The soul goes to a restful paradise while the body rots",
+          "Death is a state of complete unconsciousness and cessation of being until the resurrection",
+          "The soul consciously dreams about the Kingdom of God",
+          "Only the wicked experience unconsciousness, while the righteous stay awake",
+        ],
+        answer: 1
+      },
+      {
+        question: "In the parable of the Rich Man and Lazarus (Luke 16), how do Christadelphians interpret Jesus's description of Hades and Abraham's bosom?",
+        options: [
+          "A literal description of the geography of the underworld",
+          "A factual account of what happens immediately after a person dies",
+          "A satirical parody using Pharisaic myths to expose the hypocrisy of the Jewish rulers",
+          "A prophetic map of the future Gehenna",
+        ],
+        answer: 2
+      },
+      {
+        question: "When Jesus entered Jerusalem on a donkey, he fulfilled Zechariah's prophecy. What did this entry signify to Christadelphians regarding Jesus's kingship?",
+        options: [
+          "He was claiming a purely heavenly, non-earthly kingdom",
+          "He was presenting himself as the rightful heir to David's literal earthly throne",
+          "He was declaring an end to all forms of human governance immediately",
+          "He was rejecting the title of King of the Jews",
+        ],
+        answer: 1
+      },
+      {
+        question: "During the Olivet Discourse (Matthew 24), Jesus spoke of the \"abomination of desolation.\" What historical event do Christadelphians primarily link this to?",
+        options: [
+          "The rise of the Papacy in the Middle Ages",
+          "The desecration of the temple by Antiochus Epiphanes in 167 BC",
+          "The destruction of Jerusalem and the Temple by the Roman armies in AD 70",
+          "A future event yet to happen at the very end of human history",
+        ],
+        answer: 2
+      },
+      {
+        question: "At the Last Supper, Jesus broke bread and shared wine. What do Christadelphians believe happens to the bread and wine during the breaking of bread?",
+        options: [
+          "They literally transform into the physical flesh and blood of Christ (Transubstantiation)",
+          "Christ is spiritually present inside the physical elements (Consubstantiation)",
+          "They remain purely symbolic emblems used to remember Christ's sacrifice",
+          "They possess supernatural healing powers for those who consume them",
+        ],
+        answer: 2
+      },
+      {
+        question: "In John 14:2, Jesus says, \"In my Father's house are many mansions... I go to prepare a place for you.\" How do Christadelphians interpret the \"Father's house\"?",
+        options: [
+          "The literal sky or a physical location in outer space",
+          "The spiritual temple of believers, or positions of responsibility in the future Kingdom on earth",
+          "A multi-layered heaven where souls are ranked by holiness",
+          "The ancient temple building in Jerusalem prior to its destruction",
+        ],
+        answer: 1
+      },
+      {
+        question: "In the Garden of Gethsemane, Jesus prayed, \"Not my will, but Yours be done.\" What does this prayer demonstrate in Christadelphian theology?",
+        options: [
+          "That Jesus and the Father possessed two distinct wills, proving they are not the same being",
+          "That Jesus was pretending to have a human will to set an example",
+          "That the Father's will was subordinate to Jesus's will",
+          "That Jesus was unaware of what the Father actually wanted",
+        ],
+        answer: 0
+      },
+      {
+        question: "When Jesus was arrested, Peter drew a sword and cut off Malchus's ear. Jesus healed the ear and told Peter to put away the sword. What Christadelphian practice is based on this principle?",
+        options: [
+          "Tithing to the ecclesia",
+          "Strict conscientious objection and non-participation in military service or politics",
+          "Mandatory physical healing services in the church",
+          "The total rejection of secular laws and court systems",
+        ],
+        answer: 1
+      },
+      {
+        question: "Before the Sanhedrin, the High Priest adjured Jesus to say if he was the Christ, the Son of God. Jesus answered, \"It is as you said.\" Of what crime did the council find him guilty?",
+        options: [
+          "Sedition against Caesar",
+          "Theft of temple property",
+          "Blasphemy",
+          "Breaking the Sabbath day laws",
+        ],
+        answer: 2
+      },
+      {
+        question: "When Pilate asked Jesus, \"Are you the King of the Jews?\", Jesus replied, \"My kingdom is not of this world.\" What do Christadelphians understand by \"not of this world\"?",
+        options: [
+          "The kingdom will never be located physically on the earth",
+          "The kingdom does not originate from human politics, power, or systems of this present age",
+          "The kingdom is a temporary illusion that disappears upon death",
+          "The kingdom belongs exclusively to an angelic realm",
+        ],
+        answer: 1
+      },
+      {
+        question: "Judas Iscariot betrayed Jesus for thirty pieces of silver and later died. How do Christadelphians view the ultimate fate of Judas regarding the final judgment?",
+        options: [
+          "He will remain eternally unconscious in the grave with no resurrection",
+          "He will be automatically saved because his actions fulfilled prophecy",
+          "He will be raised at the return of Christ to face judgment and responsible condemnation",
+          "He is currently being tortured in a literal lake of fire",
+        ],
+        answer: 2
+      },
+      {
+        question: "Christadelphians teach that Jesus offered a \"representative\" rather than a \"substitutionary\" sacrifice. What does a \"representative\" sacrifice mean?",
+        options: [
+          "Jesus died instead of us so we do not have to experience physical death",
+          "Jesus died as one of us, sharing our nature, so that we can identify with his victory over sin",
+          "Jesus represented the Roman Empire to appease the wrath of God",
+          "Jesus died only to represent the Old Testament prophets",
+        ],
+        answer: 1
+      },
+      {
+        question: "On the cross, Jesus cried out, \"My God, my God, why have you forsaken me?\" Which Psalm was Jesus explicitly quoting?",
+        options: [
+          "Psalm 2",
+          "Psalm 22",
+          "Psalm 110",
+          "Psalm 23",
+        ],
+        answer: 1
+      },
+      {
+        question: "Christadelphians reject the concept of \"Penal Substitution\" (that God punished Jesus to satisfy His wrath against us). Why?",
+        options: [
+          "Because they believe God does not care about sin",
+          "Because it is unjust to punish an innocent person, and Jesus died to condemn sin in human nature",
+          "Because they believe Jesus did not actually bleed on the cross",
+          "Because they believe human nature is inherently perfect and pure",
+        ],
+        answer: 1
+      },
+      {
+        question: "According to Christadelphian pioneer John Thomas, what did Jesus have to do for himself before his sacrifice could benefit mankind?",
+        options: [
+          "He had to repent of his own personal mistakes",
+          "He had to offer a sacrifice to redeem himself from his own inherited mortal, condemned nature",
+          "He had to travel to Rome to confront the Emperor",
+          "He had to fast for another forty days in the tomb",
+        ],
+        answer: 1
+      },
+      {
+        question: "While hanging on the cross, Jesus told the dying thief, \"Assuredly, I say to you today, you will be with me in Paradise.\" How do Christadelphians explain this verse?",
+        options: [
+          "The thief went straight to heaven with Jesus that very afternoon",
+          "The comma should be placed after \"today,\" meaning: \"I tell you today, you will be with me in the future Kingdom\"",
+          "Paradise was a subterranean compartment where they stayed for three days",
+          "The thief was instantly reincarnated as an apostle",
+        ],
+        answer: 1
+      },
+      {
+        question: "At the moment of Jesus's death, the veil of the Temple was torn in two from top to bottom. What did this signify doctrinally to Christadelphians?",
+        options: [
+          "The literal destruction of the earth had begun",
+          "The end of the Levitical priesthood and open access to God through Christ's sacrifice",
+          "God's complete abandonment of the Jewish race forever",
+          "The physical departure of the Holy Spirit into the wilderness",
+        ],
+        answer: 1
+      },
+      {
+        question: "Christadelphians believe that Jesus was tempted in all points just as we are, yet remained without sin. Why was his total sinlessness absolutely necessary?",
+        options: [
+          "If he had sinned, he would have been a helpless sinner needing a savior, unable to save anyone else",
+          "To prove that human nature is not actually weak",
+          "Because a divine being is incapable of making choices",
+          "To fulfill a strict political requirement of the Roman courts",
+        ],
+        answer: 0
+      },
+      {
+        question: "When Jesus was pierced in the side by a Roman soldier, blood and water flowed out. What does this physical occurrence prove to Christadelphians?",
+        options: [
+          "Jesus was a phantom who did not possess a real human body",
+          "Jesus was fully human, physically died, and did not experience a temporary swoon",
+          "Jesus had already been resurrected inside his physical shell",
+          "The water was a miraculous manifestation of the Holy Spirit",
+        ],
+        answer: 1
+      },
+      {
+        question: "In Christadelphian literature, what is the relationship between the \"Seed of the Woman\" (Genesis 3:15) and Jesus's death?",
+        options: [
+          "Jesus was the seed who bruised the serpent's head by destroying the power of sin through his death",
+          "The serpent represents literal angels who were cast out of heaven when Jesus died",
+          "The woman represents the Virgin Mary who physically crushed a literal snake",
+          "The prophecy was completely unrelated to the crucifixion of Jesus",
+        ],
+        answer: 0
+      },
+      {
+        question: "When Jesus washed the disciples' feet before his arrest, what ecclesiastical practice did he establish that Christadelphians observe?",
+        options: [
+          "Ritual cleansing before entering the meeting hall",
+          "The practice of literal feet washing during special fellowship gatherings (for some ecclesias) or as a lesson in total humility",
+          "The elimination of regular baptism by water",
+          "A requirement that only leaders can wear shoes",
+        ],
+        answer: 1
+      },
+      {
+        question: "Why do Christadelphians believe Jesus was born of a virgin rather than having a natural human father?",
+        options: [
+          "To ensure he did not inherit any human flesh or physical weakness from Adam",
+          "So that God was his direct Father, providing the spiritual strength needed to overcome sin, while inheriting human nature from Mary",
+          "To prove that marriage is inherently sinful and impure",
+          "Because the Roman Empire demanded it for citizenship records",
+        ],
+        answer: 1
+      },
+      {
+        question: "Jesus spoke of \"Gehenna,\" often translated as \"hell\" in English Bibles. What do Christadelphians believe Gehenna physically referred to during Jesus's ministry?",
+        options: [
+          "A subterranean place of eternal conscious torture run by the devil",
+          "The literal Valley of Hinnom outside Jerusalem used as a burning rubbish dump",
+          "A spiritual state of temporary sorrow after a person dies",
+          "A planet located outside of our solar system",
+        ],
+        answer: 1
+      },
+      {
+        question: "According to Christadelphian understanding, what did Jesus accomplish regarding the Law of Moses when he died on the cross?",
+        options: [
+          "He declared the Law to be evil and originating from a lesser god",
+          "He perfectly fulfilled it, thereby blotting it out, and nailed it to the cross as a binding legal code",
+          "He extended the Law of Moses to make it mandatory for all Gentiles",
+          "He ignored the Law completely because it had no value",
+        ],
+        answer: 1
+      },
+      {
+        question: "During his ministry, Jesus said, \"No one has ascended to heaven but He who came down from heaven\" (John 3:13). How do Christadelphians interpret this?",
+        options: [
+          "All good people except Jesus go to purgatory first",
+          "No human being goes to heaven at death; Jesus is the sole source of heavenly authority and revelation",
+          "Enoch and Elijah are the only two humans currently living in heaven",
+          "Humans only go to heaven if they are baptized twice",
+        ],
+        answer: 1
+      },
+      {
+        question: "When Jesus was on trial, he stood before both Pontius Pilate and Herod Antipas. What did Herod want Jesus to do for him?",
+        options: [
+          "Crown him as the Emperor of Rome",
+          "Perform a miracle or sign out of curiosity",
+          "Explain the deep mysteries of the Torah",
+          "Grant him forgiveness for killing John the Baptist",
+        ],
+        answer: 1
+      },
+      {
+        question: "Christadelphians teach that Christ's death showed \"God's righteousness.\" What does this mean?",
+        options: [
+          "God was showing that He is angry and needs to be appeased by blood",
+          "God demonstrated that His law sentencing sin to death was right and just, even when applied to His own Son who carried our nature",
+          "God was proving that He can forgive sins without any sacrifice or basis",
+          "God wanted to show that righteous people should never have to suffer physical pain",
+        ],
+        answer: 1
+      },
+      {
+        question: "Who was the man forced by the Roman soldiers to carry the cross of Jesus on the way to Golgotha?",
+        options: [
+          "Joseph of Arimathea",
+          "Simon of Cyrene",
+          "Nicodemus",
+          "Barnabas",
+        ],
+        answer: 1
+      },
+      {
+        question: "Christadelphians emphasize that Jesus was \"tempted like as we are, yet without sin\" (Hebrews 4:15). If Jesus had a divine Father, how could he genuinely be tempted?",
+        options: [
+          "His divine side was completely unaware of what his human side was doing",
+          "He possessed real human flesh with its natural desires, meaning he felt the pull of temptation but chose to obey God perfectly",
+          "He was not genuinely tempted; it was an illusion for the onlookers",
+          "The devil used supernatural hypnotic powers to force him to feel tempted",
+        ],
+        answer: 1
+      },
+      {
+        question: "What was the name of the garden where Jesus experienced severe agony, sweating great drops of blood, right before his arrest?",
+        options: [
+          "Garden of Eden",
+          "Garden of Gethsemane",
+          "Garden of Joseph",
+          "Garden of Sharon",
+        ],
+        answer: 1
+      },
+      {
+        question: "In Matthew 26, Jesus tells Peter that he could ask his Father for help, and He would instantly provide how many legions of angels?",
+        options: [
+          "More than twelve legions",
+          "Exactly two legions",
+          "A single legion",
+          "One hundred legions",
+        ],
+        answer: 0
+      },
+      {
+        question: "When Jesus died, the Roman centurion standing by observed the events and made what declaration?",
+        options: [
+          "\"Truly this was a Roman citizen!\"",
+          "\"Truly this man was the Son of God!\"",
+          "\"This man was a deceiver of the people!\"",
+          "\"He should have been spared by Pilate!\"",
+        ],
+        answer: 1
+      },
+      {
+        question: "Christadelphians place heavy emphasis on the phrase \"the things concerning the Kingdom of God and the name of Jesus Christ\" (Acts 8:12). Which event in Jesus's life most directly validated \"the Name\"?",
+        options: [
+          "His childhood trip to the temple",
+          "His perfect obedience unto death, which caused God to highly exalt his name",
+          "His refusal to pay taxes to the temple authorities",
+          "His physical relocation from Nazareth to Capernaum",
+        ],
+        answer: 1
+      },
+      {
+        question: "After Jesus died, who went to Pilate to boldly request the physical body of Jesus for burial?",
+        options: [
+          "Simon Peter",
+          "John the Apostle",
+          "Joseph of Arimathea",
+          "Mary Magdalene",
+        ],
+        answer: 2
+      },
+      {
+        question: "Why is the death of Jesus considered an act of \"disobedience to the flesh\" in Christadelphian theology?",
+        options: [
+          "Because Jesus killed his own physical body actively",
+          "Because he completely denied the natural human desire for self-preservation to submit to God's will",
+          "Because he disobeyed the high priest's orders to remain quiet",
+          "Because his flesh did not undergo any decay in the tomb",
+        ],
+        answer: 1
+      },
+      {
+        question: "Christadelphians hold that Jesus's death was not the final payment of a commercial debt. Instead, how is the cleansing through his blood understood?",
+        options: [
+          "A literal washing of the physical heart inside a believer",
+          "A moral and covenantal cleansing where believers associate with his death through faith and baptism to be forgiven by God",
+          "A magical charm that protects houses from evil spirits",
+          "A ritual restricted purely to the first-century Jews",
+        ],
+        answer: 1
+      },
+        ]
       }
     ];
 
@@ -1124,6 +1728,8 @@
     const FEEDBACK_DELAY_MS = 850;
 
     // State
+    let activeQuiz = null;
+    let questions = [];
     let currentIndex = 0;
     let score = 0;
     let locked = false;
@@ -1137,10 +1743,9 @@
     };
 
     const els = {
-      startCount: document.getElementById("start-count"),
       playerName: document.getElementById("player-name"),
       nameHint: document.getElementById("name-hint"),
-      btnStart: document.getElementById("btn-start"),
+      quizPicker: document.getElementById("quiz-picker"),
       btnRestart: document.getElementById("btn-restart"),
       btnHome: document.getElementById("btn-home"),
       questionCounter: document.getElementById("question-counter"),
@@ -1156,11 +1761,35 @@
       resultsPercent: document.getElementById("results-percent")
     };
 
-    // Init title/meta from config
-    document.title = QUIZ_TITLE;
-    document.querySelector(".quiz-title").textContent = QUIZ_TITLE;
-    document.querySelector(".quiz-desc").textContent = QUIZ_DESCRIPTION;
-    els.startCount.textContent = `${questions.length} questions`;
+    // Init site title / description
+    document.title = SITE_TITLE;
+    document.querySelector(".quiz-title").textContent = SITE_TITLE;
+    document.querySelector(".quiz-desc").textContent = SITE_DESCRIPTION;
+
+    function renderQuizPicker() {
+      const label = document.createElement("p");
+      label.className = "quiz-picker-label";
+      label.textContent = "Choose a quiz";
+      els.quizPicker.innerHTML = "";
+      els.quizPicker.appendChild(label);
+
+      quizzes.forEach((quiz) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-choice";
+        btn.setAttribute("data-quiz-id", quiz.id);
+        btn.innerHTML = `
+          <span class="quiz-choice-emoji" aria-hidden="true">${quiz.emoji}</span>
+          <span class="quiz-choice-body">
+            <span class="quiz-choice-title">${escapeHtml(quiz.title)}</span>
+            <span class="quiz-choice-desc">${escapeHtml(quiz.description)}</span>
+            <span class="quiz-choice-meta">${quiz.questions.length} questions</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => startQuiz(quiz.id));
+        els.quizPicker.appendChild(btn);
+      });
+    }
 
     function showScreen(name) {
       const current = document.querySelector(".screen.active");
@@ -1207,7 +1836,6 @@
         els.answers.appendChild(btn);
       });
 
-      // Keyboard only: don't auto-focus on touch (causes sticky blue focus/hover on iOS)
       const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       if (canHover) {
         const first = els.answers.querySelector(".answer-btn");
@@ -1216,7 +1844,7 @@
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -1251,7 +1879,6 @@
       setTimeout(() => {
         currentIndex += 1;
         if (currentIndex >= questions.length) {
-          // Complete progress bar before results
           els.progressFill.style.width = "100%";
           els.progressBar.setAttribute("aria-valuenow", "100");
           setTimeout(showResults, 300);
@@ -1331,8 +1958,8 @@
       showScreen("results");
     }
 
-    function startQuiz(requireName) {
-      if (requireName) {
+    function startQuiz(quizId, skipNameCheck) {
+      if (!skipNameCheck) {
         const name = readPlayerName();
         if (!name) {
           showNameError();
@@ -1343,6 +1970,11 @@
         clearNameError();
       }
 
+      const quiz = quizzes.find((q) => q.id === quizId) || activeQuiz;
+      if (!quiz) return;
+
+      activeQuiz = quiz;
+      questions = quiz.questions;
       currentIndex = 0;
       score = 0;
       locked = false;
@@ -1354,6 +1986,8 @@
       currentIndex = 0;
       score = 0;
       locked = false;
+      questions = [];
+      activeQuiz = null;
       showScreen("start");
       requestAnimationFrame(() => {
         els.playerName.focus();
@@ -1362,17 +1996,12 @@
     }
 
     // Events
-    els.btnStart.addEventListener("click", () => startQuiz(true));
-    els.btnRestart.addEventListener("click", () => startQuiz(false));
+    els.btnRestart.addEventListener("click", () => {
+      if (activeQuiz) startQuiz(activeQuiz.id, true);
+    });
     els.btnHome.addEventListener("click", goHome);
 
     els.playerName.addEventListener("input", clearNameError);
-    els.playerName.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        startQuiz(true);
-      }
-    });
 
     // Keyboard: 1-4 / A-D to answer
     document.addEventListener("keydown", (e) => {
@@ -1384,6 +2013,9 @@
         selectAnswer(map[key]);
       }
     });
+
+    renderQuizPicker();
+
   </script>
 </body>
 </html>
