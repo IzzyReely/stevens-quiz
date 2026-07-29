@@ -1,6 +1,6 @@
-# Steven's Quiz
+# My Bible Quiz
 
-A simple, mobile-first multiple-choice Bible quiz. Pure static site — HTML, CSS, and vanilla JavaScript only. No frameworks, no backend, no build step.
+A simple, mobile-first multiple-choice Bible quiz. Pure static site  -  HTML, CSS, and vanilla JavaScript only. No frameworks, no backend, no build step.
 
 ## Features
 
@@ -10,7 +10,7 @@ A simple, mobile-first multiple-choice Bible quiz. Pure static site — HTML, CS
 - Large, touch-friendly answer buttons
 - Visual feedback for correct / incorrect answers
 - Friendly score messages and restart option
-- Fully client-side scoring — works offline once loaded
+- Fully client-side scoring  -  works offline once loaded
 
 ## Edit the quiz
 

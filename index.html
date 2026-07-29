@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="Steven's Quiz — a Bible quiz from Christ's baptism to his ascension." />
+  <meta name="description" content="My Bible Quiz - a Bible quiz from Christ's baptism to his ascension." />
   <meta name="theme-color" content="#4f46e5" />
-  <title>Steven's Quiz</title>
+  <title>My Bible Quiz</title>
   <style>
     /* ========== RESET & BASE ========== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -479,9 +479,9 @@
     <section class="screen active" id="screen-start" aria-label="Start screen">
       <div class="card start-hero">
         <span class="start-emoji" aria-hidden="true">📖</span>
-        <h1 class="quiz-title">Steven's Quiz</h1>
+        <h1 class="quiz-title">My Bible Quiz</h1>
         <p class="quiz-desc">
-          A Bible quiz on the life of Jesus — from his baptism to his ascension.
+          A Bible quiz on the life of Jesus - from his baptism to his ascension.
           Test what you know!
         </p>
         <div class="quiz-meta">
@@ -506,7 +506,6 @@
           Start Quiz
         </button>
       </div>
-      <p class="footer-note">Works offline · No account needed</p>
     </section>
 
     <!-- QUIZ -->
@@ -555,15 +554,15 @@
 
   <script>
     /* =========================================================
-       QUIZ DATA — edit this array to change questions.
+       QUIZ DATA - edit this array to change questions.
        Each question needs:
          question : string
-         options  : array of 4 strings (A–D)
+         options  : array of 4 strings (A-D)
          answer   : index of the correct option (0=A, 1=B, 2=C, 3=D)
        ========================================================= */
-    const QUIZ_TITLE = "Steven's Quiz";
+    const QUIZ_TITLE = "My Bible Quiz";
     const QUIZ_DESCRIPTION =
-      "A Bible quiz on the life of Jesus — from his baptism to his ascension. Test what you know!";
+      "A Bible quiz on the life of Jesus - from his baptism to his ascension. Test what you know!";
 
     const questions = [
       // ----- Part 1: Baptism and the Temptation -----
@@ -1227,8 +1226,8 @@
           emoji: "🏆",
           message: `Outstanding${who}!`,
           sub: name
-            ? `${name}, you really know your Bible — fantastic work!`
-            : "You really know your Bible — fantastic work!"
+            ? `${name}, you really know your Bible - fantastic work!`
+            : "You really know your Bible - fantastic work!"
         };
       }
       if (percent >= 75) {
@@ -1236,8 +1235,8 @@
           emoji: "🎉",
           message: `Awesome${who}!`,
           sub: name
-            ? `Great score, ${name} — you should be proud!`
-            : "Great score — you should be proud!"
+            ? `Great score, ${name} - you should be proud!`
+            : "Great score - you should be proud!"
         };
       }
       if (percent >= 50) {
@@ -1251,7 +1250,7 @@
         return {
           emoji: "💪",
           message: `Keep practising${who}!`,
-          sub: "You're learning — try again and beat your score."
+          sub: "You're learning - try again and beat your score."
         };
       }
       return {
@@ -1333,7 +1332,7 @@
       }
     });
 
-    // Keyboard: 1–4 / A–D to answer
+    // Keyboard: 1-4 / A-D to answer
     document.addEventListener("keydown", (e) => {
       if (!screens.quiz.classList.contains("active") || locked) return;
       const map = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
