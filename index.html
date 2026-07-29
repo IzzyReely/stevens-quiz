@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Steven's Quiz — a Bible quiz from Christ's baptism to his ascension." />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Steven's Quiz</title>
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #eef2ff;
+      --bg-card: #ffffff;
+      --text: #1e1b4b;
+      --text-soft: #4c4a6e;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #c7d2fe;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --error: #ef4444;
+      --error-bg: #fee2e2;
+      --shadow: 0 10px 30px rgba(79, 70, 229, 0.12);
+      --radius: 20px;
+      --radius-sm: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html { height: 100%; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100%;
+      min-height: 100dvh;
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, #c7d2fe 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, #fde68a 0%, transparent 45%),
+        radial-gradient(ellipse 50% 30% at 0% 100%, #a5b4fc 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    /* ========== APP SHELL ========== */
+    .app {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .screen.leaving {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 22px;
+      border: 2px solid rgba(79, 70, 229, 0.08);
+    }
+
+    /* ========== START SCREEN ========== */
+    .start-hero {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .start-emoji {
+      font-size: 3.5rem;
+      line-height: 1;
+      margin-bottom: 12px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .quiz-title {
+      font-size: clamp(1.75rem, 6vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .quiz-desc {
+      color: var(--text-soft);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      max-width: 34ch;
+      margin-inline: auto;
+    }
+
+    .quiz-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin: 18px 0 20px;
+    }
+
+    .name-field {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .name-field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .name-field input {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .name-field input::placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .name-field input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    .name-field input.error {
+      border-color: var(--error);
+      background: var(--error-bg);
+      animation: shake 0.4s ease;
+    }
+
+    .name-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--error);
+    }
+
+    .name-hint.visible {
+      display: block;
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 22px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      margin-top: 12px;
+    }
+
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* ========== QUIZ HEADER / PROGRESS ========== */
+    .quiz-header {
+      margin-bottom: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .question-counter {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.01em;
+    }
+
+    .score-live {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e0e7ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #818cf8, #4f46e5);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========== QUESTION ========== */
+    .question-text {
+      font-size: clamp(1.1rem, 4.2vw, 1.3rem);
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      min-height: 60px;
+      text-align: left;
+      padding: 16px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.12s ease,
+        box-shadow 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary-soft);
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-letter {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .answer-text {
+      flex: 1;
+      padding-top: 4px;
+    }
+
+    /* Feedback states */
+    .answer-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      animation: pop 0.35s ease;
+    }
+
+    .answer-btn.correct .answer-letter {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .answer-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+      animation: shake 0.4s ease;
+    }
+
+    .answer-btn.wrong .answer-letter {
+      background: var(--error);
+      color: #fff;
+    }
+
+    .answer-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* ========== RESULTS ========== */
+    .results-hero {
+      text-align: center;
+    }
+
+    .results-emoji {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: block;
+      animation: pop 0.5s ease;
+    }
+
+    .results-message {
+      font-size: clamp(1.5rem, 5vw, 1.85rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .results-sub {
+      color: var(--text-soft);
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    .score-display {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .score-box {
+      background: linear-gradient(160deg, #eef2ff, #e0e7ff);
+      border-radius: var(--radius-sm);
+      padding: 18px 12px;
+      border: 2px solid rgba(79, 70, 229, 0.1);
+    }
+
+    .score-box .label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .score-box .value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* ========== FOOTER HINT ========== */
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      opacity: 0.8;
+    }
+
+    /* Larger phones / tablets */
+    @media (min-width: 480px) {
+      .card { padding: 32px 28px; }
+      .answer-btn { font-size: 1.05rem; padding: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen, .progress-fill, .btn, .answer-btn, .start-emoji {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- START -->
+    <section class="screen active" id="screen-start" aria-label="Start screen">
+      <div class="card start-hero">
+        <span class="start-emoji" aria-hidden="true">📖</span>
+        <h1 class="quiz-title">Steven's Quiz</h1>
+        <p class="quiz-desc">
+          A Bible quiz on the life of Jesus — from his baptism to his ascension.
+          Test what you know!
+        </p>
+        <div class="quiz-meta">
+          <span aria-hidden="true">✨</span>
+          <span id="start-count">50 questions</span>
+        </div>
+        <div class="name-field">
+          <label for="player-name">What's your name?</label>
+          <input
+            type="text"
+            id="player-name"
+            name="player-name"
+            placeholder="Type your name here"
+            maxlength="30"
+            autocomplete="given-name"
+            enterkeyhint="go"
+            autocapitalize="words"
+          />
+          <p class="name-hint" id="name-hint" role="alert">Please enter your name to start.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-start">
+          Start Quiz
+        </button>
+      </div>
+      <p class="footer-note">Works offline · No account needed</p>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="screen" id="screen-quiz" aria-label="Quiz questions" aria-live="polite">
+      <div class="card">
+        <header class="quiz-header">
+          <div class="progress-row">
+            <span class="question-counter" id="question-counter">Question 1 of 50</span>
+            <span class="score-live" id="score-live">Score: 0</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </header>
+        <h2 class="question-text" id="question-text"></h2>
+        <div class="answers" id="answers" role="group" aria-label="Answer choices"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen" id="screen-results" aria-label="Results">
+      <div class="card results-hero">
+        <span class="results-emoji" id="results-emoji" aria-hidden="true">🎉</span>
+        <h2 class="results-message" id="results-message">Awesome!</h2>
+        <p class="results-sub" id="results-sub">You finished the quiz.</p>
+        <div class="score-display">
+          <div class="score-box">
+            <span class="label">Score</span>
+            <span class="value" id="results-score">0/50</span>
+          </div>
+          <div class="score-box">
+            <span class="label">Percentage</span>
+            <span class="value" id="results-percent">0%</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-restart">
+          Try Again
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-home">
+          Back to Start
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================
+       QUIZ DATA — edit this array to change questions.
+       Each question needs:
+         question : string
+         options  : array of 4 strings (A–D)
+         answer   : index of the correct option (0=A, 1=B, 2=C, 3=D)
+       ========================================================= */
+    const QUIZ_TITLE = "Steven's Quiz";
+    const QUIZ_DESCRIPTION =
+      "A Bible quiz on the life of Jesus — from his baptism to his ascension. Test what you know!";
+
+    const questions = [
+      // ----- Part 1: Baptism and the Temptation -----
+      {
+        question: "Where was Jesus baptised by John the Baptist?",
+        options: [
+          "The Sea of Galilee",
+          "The Jordan River",
+          "The Pool of Siloam",
+          "The Mediterranean Sea"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Christadelphians believe baptism must be done by which method, as shown in Jesus' baptism?",
+        options: [
+          "Sprinkling water on the forehead",
+          "Pouring water over the head",
+          "Complete immersion in water",
+          "A purely spiritual blessing without water"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "What descended upon Jesus immediately after his baptism?",
+        options: [
+          "A crown of gold",
+          "The Holy Spirit in the bodily shape of a dove",
+          "A cloud of thick darkness",
+          "An angel with a flaming sword"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "In Christadelphian theology, what did the voice from heaven at Jesus' baptism (\"This is my beloved Son\") primarily signify?",
+        options: [
+          "That Jesus was God Himself in human form",
+          "That Jesus was a second person in a Trinity",
+          "God's public declaration of His begotten Son, the promised Messiah",
+          "That Jesus had existed from the beginning of time"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "How many days did Jesus fast in the wilderness during his temptation?",
+        options: [
+          "7 days",
+          "12 days",
+          "40 days",
+          "50 days"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "Christadelphians believe the \"diabolos\" (devil) that tempted Jesus represents what?",
+        options: [
+          "A literal fallen angel with horns and a pitchfork",
+          "The personified external and internal human desires and fleshly mind",
+          "A supernatural cosmic rebel king",
+          "A phantom illusion created by the Romans"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "How did Jesus answer every temptation presented to him in the wilderness?",
+        options: [
+          "By calling down lightning from heaven",
+          "By quoting the Old Testament Scriptures",
+          "By ignoring the voice completely",
+          "By consulting with his disciples"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Christadelphians emphasize that Jesus could be tempted because he possessed what nature?",
+        options: [
+          "Immortal and divine nature that could not sin",
+          "An angelic nature free from physical needs",
+          "The same mortal, fallen human nature as all human beings",
+          "A unique third type of nature that felt no real pain"
+        ],
+        answer: 2 // C
+      },
+
+      // ----- Part 2: The Ministry and Signs -----
+      {
+        question: "What was Jesus' very first recorded miracle, performed at a wedding?",
+        options: [
+          "Feeding the five thousand",
+          "Walking on the water",
+          "Turning water into wine",
+          "Healing a leper"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "Where did this first miracle take place?",
+        options: [
+          "Nazareth",
+          "Cana of Galilee",
+          "Jerusalem",
+          "Capernaum"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "According to Christadelphian understanding, what was the primary purpose of the Holy Spirit gifts given to Jesus?",
+        options: [
+          "To show he was a magician",
+          "To do the will of His Father and witness to the truth of His word",
+          "To build an earthly palace",
+          "To overthrow the Roman army by force"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Which radical message did Jesus constantly preach, forming the core of Christadelphian hope?",
+        options: [
+          "The Gospel of going to heaven at death",
+          "The Gospel of the Kingdom of God and the name of Jesus Christ",
+          "The Gospel of political revolution against Rome",
+          "The Gospel of immediate financial prosperity"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Whom did Jesus raise from the dead at Bethany after he had been in the grave four days?",
+        options: [
+          "Jairus' daughter",
+          "The widow's son at Nain",
+          "Lazarus",
+          "Tabitha"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "When Jesus healed the paralytic lowered through the roof, what did he do first that angered the scribes?",
+        options: [
+          "He asked for money",
+          "He forgave the man's sins",
+          "He told him to remain still",
+          "He blamed the man's parents"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "In Christadelphian belief, Jesus' healing of the sick was a foretaste of what future event?",
+        options: [
+          "The complete destruction of the earth",
+          "The restoration of all things in the future Kingdom on earth",
+          "A permanent health movement in the first century",
+          "The ascension of all believers to the sky"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What did Jesus do before feeding the 5,000 with five loaves and two fish?",
+        options: [
+          "He demanded a sacrifice",
+          "He gave thanks to God",
+          "He hid the food from the crowd",
+          "He sent the disciples away"
+        ],
+        answer: 1 // B
+      },
+
+      // ----- Part 3: Parables and Teachings -----
+      {
+        question: "In the Parable of the Sower, what does the \"seed\" represent?",
+        options: [
+          "Money given to the poor",
+          "The Word of God / the word of the Kingdom",
+          "Human souls",
+          "Faith healing"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What is the central theme of the Olivet Prophecy (Matthew 24)?",
+        options: [
+          "The end of the physical planet earth",
+          "The destruction of Jerusalem and the signs of Christ's return",
+          "The history of the Babylonian Empire",
+          "The rules for temple worship"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "In Christadelphian doctrine, when Jesus talks about \"Gehenna\" (often translated as hell), what is he referring to?",
+        options: [
+          "A literal underground place of eternal fire and torture by devils",
+          "A valley outside Jerusalem used as a rubbish dump, representing utter destruction",
+          "A temporary purgatory for cleansing sins",
+          "A state of mind when someone is angry"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What did Jesus say was the first and greatest commandment?",
+        options: [
+          "To fast twice a week",
+          "To give tithes of everything",
+          "To love the Lord your God with all your heart, soul, and mind",
+          "To build large synagogues"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "What did Jesus tell Nicodemus a man must do to see the Kingdom of God?",
+        options: [
+          "Join the Sanhedrin",
+          "Be born again of water and the Spirit",
+          "Pay a temple tax",
+          "Memorise the Torah"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "In the Parable of the Prodigal Son, who does the father represent?",
+        options: [
+          "The High Priest",
+          "God, who eagerly forgives repentant sinners",
+          "The Roman Emperor",
+          "John the Baptist"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "When Jesus said \"Blessed are the meek\", what did he say they would inherit?",
+        options: [
+          "Heaven",
+          "The earth",
+          "Purgatory",
+          "Outer space"
+        ],
+        answer: 1 // B
+      },
+
+      // ----- Part 4: The Final Week and Gethsemane -----
+      {
+        question: "What animal did Jesus ride into Jerusalem during his triumphal entry?",
+        options: [
+          "A white war horse",
+          "A camel",
+          "A donkey's colt",
+          "A chariot drawn by oxen"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "Why did Jesus drive the buyers and sellers out of the Temple?",
+        options: [
+          "They were not paying Roman taxes",
+          "They had turned his Father's house into a \"den of thieves\"",
+          "He wanted the space for a political rally",
+          "They were using the wrong coins"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "During the Last Supper, Jesus broke bread and poured wine. What do Christadelphians believe these emblems represent?",
+        options: [
+          "The literal transformed flesh and blood of Jesus (Transubstantiation)",
+          "Symbols remembering Christ's sacrificed body and shed blood",
+          "A magic ritual to guarantee salvation",
+          "A standard cultural meal with no deep meaning"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Which disciple agreed to betray Jesus for thirty pieces of silver?",
+        options: [
+          "Peter",
+          "John",
+          "Judas Iscariot",
+          "Thomas"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "Where did Jesus go to pray in deep agony before his arrest?",
+        options: [
+          "The Mount of Olives / Garden of Gethsemane",
+          "Mount Sinai",
+          "The Temple Sanctuary",
+          "The wilderness of Judea"
+        ],
+        answer: 0 // A
+      },
+      {
+        question: "What did Jesus pray in Gethsemane that highlights his submission to God?",
+        options: [
+          "\"Save my life at all costs\"",
+          "\"Not my will, but thine, be done\"",
+          "\"Destroy my enemies immediately\"",
+          "\"Let me return to heaven now\""
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Christadelphians view Christ's struggle in Gethsemane as the ultimate battle between what?",
+        options: [
+          "Jesus and a physical devil standing next to him",
+          "His human will (the flesh) and complete submission to God's will (the spirit)",
+          "The angels and the Roman soldiers",
+          "The Pharisees and the Sadducees"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Which disciple drew a sword and cut off the ear of the High Priest's servant?",
+        options: [
+          "Andrew",
+          "Simon Peter",
+          "Judas",
+          "Bartholomew"
+        ],
+        answer: 1 // B
+      },
+
+      // ----- Part 5: The Trial and Crucifixion -----
+      {
+        question: "Who was the Roman governor who condemned Jesus to be crucified?",
+        options: [
+          "Herod Antipas",
+          "Pontius Pilate",
+          "Caesar Augustus",
+          "Quirinius"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What charge did the Jewish Sanhedrin use to condemn Jesus to death?",
+        options: [
+          "Theft",
+          "Blasphemy (claiming to be the Son of God)",
+          "Roman tax evasion",
+          "Murder"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What criminal did the crowd choose to release instead of Jesus?",
+        options: [
+          "Barabbas",
+          "Barnabas",
+          "Stephen",
+          "Cornelius"
+        ],
+        answer: 0 // A
+      },
+      {
+        question: "Where was Jesus crucified?",
+        options: [
+          "Mount Zion",
+          "Golgotha (Calvary)",
+          "The Mount of Transfiguration",
+          "Bethlehem"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "According to Christadelphian doctrine, why did Jesus have to die?",
+        options: [
+          "To appease an angry God who wanted to punish someone",
+          "To condemn sin in human flesh and open a way of salvation through resurrection",
+          "Simply as an accidental political execution",
+          "To pay a literal ransom price to a supernatural devil"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What did the Roman soldiers place on Jesus' head to mock him?",
+        options: [
+          "A crown of thorns",
+          "A laurel wreath",
+          "A golden helmet",
+          "A silk turban"
+        ],
+        answer: 0 // A
+      },
+      {
+        question: "What sign was written over Jesus on the cross?",
+        options: [
+          "\"This is a Roman Rebel\"",
+          "\"The Prophet of Nazareth\"",
+          "\"JESUS OF NAZARETH THE KING OF THE JEWS\"",
+          "\"Blasphemer against Moses\""
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "What occurred from the sixth hour to the ninth hour while Jesus hung on the cross?",
+        options: [
+          "A great fire",
+          "Darkness over all the land",
+          "A violent snowstorm",
+          "An angelic choir appeared"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What were Jesus' final words before he died on the cross?",
+        options: [
+          "\"I will come back tomorrow\"",
+          "\"It is finished\"",
+          "\"Save me from this cross\"",
+          "\"Rome will fall\""
+        ],
+        answer: 1 // B
+      },
+
+      // ----- Part 6: Resurrection and Ascension -----
+      {
+        question: "Who requested the body of Jesus from Pilate to bury it in his own new tomb?",
+        options: [
+          "Nicodemus",
+          "Joseph of Arimathea",
+          "Simon of Cyrene",
+          "Lazarus"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "On which day of the week did Jesus rise from the dead?",
+        options: [
+          "The Sabbath (Saturday)",
+          "The first day of the week (Sunday)",
+          "The preparation day (Friday)",
+          "The mid-week day (Wednesday)"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Christadelphians believe that between his death and resurrection, Jesus was:",
+        options: [
+          "Preaching to souls in a conscious underworld hell",
+          "Fully alive in heaven with God",
+          "Dead, unconscious, and decaying in the tomb (the sleep of death)",
+          "Reincarnated into a spirit body"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "Who were the first witnesses to find the empty tomb and see the resurrected Christ?",
+        options: [
+          "Peter and John",
+          "The Roman guards",
+          "Mary Magdalene and other women",
+          "The High Priests"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "Which disciple refused to believe Jesus was raised until he saw the nail prints in his hands?",
+        options: [
+          "Thomas",
+          "Peter",
+          "Matthew",
+          "Simon the Zealot"
+        ],
+        answer: 0 // A
+      },
+      {
+        question: "When Jesus appeared to his disciples, how did he prove he was not a phantom or spirit, matching Christadelphian belief in a literal bodily resurrection?",
+        options: [
+          "He walked through a wall without touching it",
+          "He told them to touch his flesh and bones, and he ate fish before them",
+          "He disappeared instantly into a cloud",
+          "He spoke in an echoey voice"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "On the road to which village did Jesus walk and explain the Old Testament prophecies about himself to two disciples?",
+        options: [
+          "Jericho",
+          "Emmaus",
+          "Damascus",
+          "Joppa"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "How many days did Jesus remain on earth appearing to his disciples after his resurrection?",
+        options: [
+          "7 days",
+          "12 days",
+          "40 days",
+          "50 days"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "From which location did Jesus ascend into heaven?",
+        options: [
+          "The Temple Mount",
+          "The Mount of Olives",
+          "The banks of the Jordan River",
+          "The top of Mount Hermon"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "What did the two men in white apparel (angels) promise the disciples as Jesus ascended?",
+        options: [
+          "That believers would join Jesus in heaven immediately when they die",
+          "That Jesus would never return to earth again",
+          "That this same Jesus would return in like manner as they saw him go",
+          "That Jerusalem would be destroyed the next day"
+        ],
+        answer: 2 // C
+      }
+    ];
+
+    /* =========================================================
+       APP LOGIC
+       ========================================================= */
+    const LETTERS = ["A", "B", "C", "D"];
+    const FEEDBACK_DELAY_MS = 850;
+
+    // State
+    let currentIndex = 0;
+    let score = 0;
+    let locked = false;
+    let playerName = "";
+
+    // DOM
+    const screens = {
+      start: document.getElementById("screen-start"),
+      quiz: document.getElementById("screen-quiz"),
+      results: document.getElementById("screen-results")
+    };
+
+    const els = {
+      startCount: document.getElementById("start-count"),
+      playerName: document.getElementById("player-name"),
+      nameHint: document.getElementById("name-hint"),
+      btnStart: document.getElementById("btn-start"),
+      btnRestart: document.getElementById("btn-restart"),
+      btnHome: document.getElementById("btn-home"),
+      questionCounter: document.getElementById("question-counter"),
+      scoreLive: document.getElementById("score-live"),
+      progressBar: document.getElementById("progress-bar"),
+      progressFill: document.getElementById("progress-fill"),
+      questionText: document.getElementById("question-text"),
+      answers: document.getElementById("answers"),
+      resultsEmoji: document.getElementById("results-emoji"),
+      resultsMessage: document.getElementById("results-message"),
+      resultsSub: document.getElementById("results-sub"),
+      resultsScore: document.getElementById("results-score"),
+      resultsPercent: document.getElementById("results-percent")
+    };
+
+    // Init title/meta from config
+    document.title = QUIZ_TITLE;
+    document.querySelector(".quiz-title").textContent = QUIZ_TITLE;
+    document.querySelector(".quiz-desc").textContent = QUIZ_DESCRIPTION;
+    els.startCount.textContent = `${questions.length} questions`;
+
+    function showScreen(name) {
+      const current = document.querySelector(".screen.active");
+      const next = screens[name];
+      if (!next || current === next) return;
+
+      if (current) {
+        current.classList.add("leaving");
+        setTimeout(() => {
+          current.classList.remove("active", "leaving");
+          next.classList.add("active");
+        }, 200);
+      } else {
+        next.classList.add("active");
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const pct = Math.round((currentIndex / total) * 100);
+      els.progressFill.style.width = `${pct}%`;
+      els.progressBar.setAttribute("aria-valuenow", String(pct));
+      els.questionCounter.textContent = `Question ${currentIndex + 1} of ${total}`;
+      els.scoreLive.textContent = `Score: ${score}`;
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const q = questions[currentIndex];
+      updateProgress();
+      els.questionText.textContent = q.question;
+      els.answers.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-btn";
+        btn.setAttribute("data-index", String(i));
+        btn.innerHTML = `
+          <span class="answer-letter" aria-hidden="true">${LETTERS[i]}</span>
+          <span class="answer-text">${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener("click", () => selectAnswer(i));
+        els.answers.appendChild(btn);
+      });
+
+      // Focus first answer for keyboard/accessibility
+      const first = els.answers.querySelector(".answer-btn");
+      if (first) first.focus();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (locked) return;
+      locked = true;
+
+      const q = questions[currentIndex];
+      const correctIndex = q.answer;
+      const buttons = els.answers.querySelectorAll(".answer-btn");
+
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const i = Number(btn.getAttribute("data-index"));
+        if (i === correctIndex) {
+          btn.classList.add("correct");
+        } else if (i === selectedIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        score += 1;
+        els.scoreLive.textContent = `Score: ${score}`;
+      }
+
+      setTimeout(() => {
+        currentIndex += 1;
+        if (currentIndex >= questions.length) {
+          // Complete progress bar before results
+          els.progressFill.style.width = "100%";
+          els.progressBar.setAttribute("aria-valuenow", "100");
+          setTimeout(showResults, 300);
+        } else {
+          renderQuestion();
+        }
+      }, FEEDBACK_DELAY_MS);
+    }
+
+    function getResultMessage(percent, name) {
+      const who = name ? `, ${name}` : "";
+      if (percent >= 90) {
+        return {
+          emoji: "🏆",
+          message: `Outstanding${who}!`,
+          sub: name
+            ? `${name}, you really know your Bible — fantastic work!`
+            : "You really know your Bible — fantastic work!"
+        };
+      }
+      if (percent >= 75) {
+        return {
+          emoji: "🎉",
+          message: `Awesome${who}!`,
+          sub: name
+            ? `Great score, ${name} — you should be proud!`
+            : "Great score — you should be proud!"
+        };
+      }
+      if (percent >= 50) {
+        return {
+          emoji: "👍",
+          message: `Good effort${who}!`,
+          sub: "Solid work. A little more practice and you'll ace it."
+        };
+      }
+      if (percent >= 30) {
+        return {
+          emoji: "💪",
+          message: `Keep practising${who}!`,
+          sub: "You're learning — try again and beat your score."
+        };
+      }
+      return {
+        emoji: "🌱",
+        message: `Nice try${who}!`,
+        sub: "Every attempt helps you learn. Have another go!"
+      };
+    }
+
+    function clearNameError() {
+      els.playerName.classList.remove("error");
+      els.nameHint.classList.remove("visible");
+    }
+
+    function showNameError() {
+      els.playerName.classList.add("error");
+      els.nameHint.classList.add("visible");
+      els.playerName.focus();
+    }
+
+    function readPlayerName() {
+      return els.playerName.value.trim().replace(/\s+/g, " ").slice(0, 30);
+    }
+
+    function showResults() {
+      const total = questions.length;
+      const percent = Math.round((score / total) * 100);
+      const result = getResultMessage(percent, playerName);
+
+      els.resultsEmoji.textContent = result.emoji;
+      els.resultsMessage.textContent = result.message;
+      els.resultsSub.textContent = result.sub;
+      els.resultsScore.textContent = `${score}/${total}`;
+      els.resultsPercent.textContent = `${percent}%`;
+
+      showScreen("results");
+    }
+
+    function startQuiz(requireName) {
+      if (requireName) {
+        const name = readPlayerName();
+        if (!name) {
+          showNameError();
+          return;
+        }
+        playerName = name;
+        els.playerName.value = playerName;
+        clearNameError();
+      }
+
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      showScreen("quiz");
+      requestAnimationFrame(() => renderQuestion());
+    }
+
+    function goHome() {
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      showScreen("start");
+      requestAnimationFrame(() => {
+        els.playerName.focus();
+        els.playerName.select();
+      });
+    }
+
+    // Events
+    els.btnStart.addEventListener("click", () => startQuiz(true));
+    els.btnRestart.addEventListener("click", () => startQuiz(false));
+    els.btnHome.addEventListener("click", goHome);
+
+    els.playerName.addEventListener("input", clearNameError);
+    els.playerName.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startQuiz(true);
+      }
+    });
+
+    // Keyboard: 1–4 / A–D to answer
+    document.addEventListener("keydown", (e) => {
+      if (!screens.quiz.classList.contains("active") || locked) return;
+      const map = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+      const key = e.key.toLowerCase();
+      if (key in map) {
+        e.preventDefault();
+        selectAnswer(map[key]);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Steven's Quiz — a Bible quiz from Christ's baptism to his ascension." />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Steven's Quiz (Test)</title>
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #eef2ff;
+      --bg-card: #ffffff;
+      --text: #1e1b4b;
+      --text-soft: #4c4a6e;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #c7d2fe;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --error: #ef4444;
+      --error-bg: #fee2e2;
+      --shadow: 0 10px 30px rgba(79, 70, 229, 0.12);
+      --radius: 20px;
+      --radius-sm: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html { height: 100%; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100%;
+      min-height: 100dvh;
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, #c7d2fe 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, #fde68a 0%, transparent 45%),
+        radial-gradient(ellipse 50% 30% at 0% 100%, #a5b4fc 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    /* ========== APP SHELL ========== */
+    .app {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .screen.leaving {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 22px;
+      border: 2px solid rgba(79, 70, 229, 0.08);
+    }
+
+    /* ========== START SCREEN ========== */
+    .start-hero {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .start-emoji {
+      font-size: 3.5rem;
+      line-height: 1;
+      margin-bottom: 12px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .quiz-title {
+      font-size: clamp(1.75rem, 6vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .quiz-desc {
+      color: var(--text-soft);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      max-width: 34ch;
+      margin-inline: auto;
+    }
+
+    .quiz-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin: 18px 0 20px;
+    }
+
+    .name-field {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .name-field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .name-field input {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .name-field input::placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .name-field input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    .name-field input.error {
+      border-color: var(--error);
+      background: var(--error-bg);
+      animation: shake 0.4s ease;
+    }
+
+    .name-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--error);
+    }
+
+    .name-hint.visible {
+      display: block;
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 22px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      margin-top: 12px;
+    }
+
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* ========== QUIZ HEADER / PROGRESS ========== */
+    .quiz-header {
+      margin-bottom: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .question-counter {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.01em;
+    }
+
+    .score-live {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e0e7ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #818cf8, #4f46e5);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========== QUESTION ========== */
+    .question-text {
+      font-size: clamp(1.1rem, 4.2vw, 1.3rem);
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      min-height: 60px;
+      text-align: left;
+      padding: 16px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.12s ease,
+        box-shadow 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary-soft);
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-letter {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .answer-text {
+      flex: 1;
+      padding-top: 4px;
+    }
+
+    /* Feedback states */
+    .answer-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      animation: pop 0.35s ease;
+    }
+
+    .answer-btn.correct .answer-letter {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .answer-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+      animation: shake 0.4s ease;
+    }
+
+    .answer-btn.wrong .answer-letter {
+      background: var(--error);
+      color: #fff;
+    }
+
+    .answer-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* ========== RESULTS ========== */
+    .results-hero {
+      text-align: center;
+    }
+
+    .results-emoji {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: block;
+      animation: pop 0.5s ease;
+    }
+
+    .results-message {
+      font-size: clamp(1.5rem, 5vw, 1.85rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .results-sub {
+      color: var(--text-soft);
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    .score-display {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .score-box {
+      background: linear-gradient(160deg, #eef2ff, #e0e7ff);
+      border-radius: var(--radius-sm);
+      padding: 18px 12px;
+      border: 2px solid rgba(79, 70, 229, 0.1);
+    }
+
+    .score-box .label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .score-box .value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* ========== FOOTER HINT ========== */
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      opacity: 0.8;
+    }
+
+    /* Larger phones / tablets */
+    @media (min-width: 480px) {
+      .card { padding: 32px 28px; }
+      .answer-btn { font-size: 1.05rem; padding: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen, .progress-fill, .btn, .answer-btn, .start-emoji {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- START -->
+    <section class="screen active" id="screen-start" aria-label="Start screen">
+      <div class="card start-hero">
+        <span class="start-emoji" aria-hidden="true">📖</span>
+        <h1 class="quiz-title">Steven's Quiz</h1>
+        <p class="quiz-desc">
+          A Bible quiz on the life of Jesus — from his baptism to his ascension.
+          Test what you know!
+        </p>
+        <div class="quiz-meta">
+          <span aria-hidden="true">✨</span>
+          <span id="start-count">50 questions</span>
+        </div>
+        <div class="name-field">
+          <label for="player-name">What's your name?</label>
+          <input
+            type="text"
+            id="player-name"
+            name="player-name"
+            placeholder="Type your name here"
+            maxlength="30"
+            autocomplete="given-name"
+            enterkeyhint="go"
+            autocapitalize="words"
+          />
+          <p class="name-hint" id="name-hint" role="alert">Please enter your name to start.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-start">
+          Start Quiz
+        </button>
+      </div>
+      <p class="footer-note">Works offline · No account needed</p>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="screen" id="screen-quiz" aria-label="Quiz questions" aria-live="polite">
+      <div class="card">
+        <header class="quiz-header">
+          <div class="progress-row">
+            <span class="question-counter" id="question-counter">Question 1 of 50</span>
+            <span class="score-live" id="score-live">Score: 0</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </header>
+        <h2 class="question-text" id="question-text"></h2>
+        <div class="answers" id="answers" role="group" aria-label="Answer choices"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen" id="screen-results" aria-label="Results">
+      <div class="card results-hero">
+        <span class="results-emoji" id="results-emoji" aria-hidden="true">🎉</span>
+        <h2 class="results-message" id="results-message">Awesome!</h2>
+        <p class="results-sub" id="results-sub">You finished the quiz.</p>
+        <div class="score-display">
+          <div class="score-box">
+            <span class="label">Score</span>
+            <span class="value" id="results-score">0/50</span>
+          </div>
+          <div class="score-box">
+            <span class="label">Percentage</span>
+            <span class="value" id="results-percent">0%</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-restart">
+          Try Again
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-home">
+          Back to Start
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================
+       QUIZ DATA — edit this array to change questions.
+       Each question needs:
+         question : string
+         options  : array of 4 strings (A–D)
+         answer   : index of the correct option (0=A, 1=B, 2=C, 3=D)
+       ========================================================= */
+    const QUIZ_TITLE = "Steven's Quiz (Test)";
+    const QUIZ_DESCRIPTION =
+      "Short 5-question test build — try the flow before we ship all 50.";
+
+    const questions = [
+      // TEST BUILD — 5 questions only. Full set lives in index.html.
+      {
+        question: "Where was Jesus baptised by John the Baptist?",
+        options: [
+          "The Sea of Galilee",
+          "The Jordan River",
+          "The Pool of Siloam",
+          "The Mediterranean Sea"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "How many days did Jesus fast in the wilderness during his temptation?",
+        options: [
+          "7 days",
+          "12 days",
+          "40 days",
+          "50 days"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "What was Jesus' very first recorded miracle, performed at a wedding?",
+        options: [
+          "Feeding the five thousand",
+          "Walking on the water",
+          "Turning water into wine",
+          "Healing a leper"
+        ],
+        answer: 2 // C
+      },
+      {
+        question: "When Jesus said \"Blessed are the meek\", what did he say they would inherit?",
+        options: [
+          "Heaven",
+          "The earth",
+          "Purgatory",
+          "Outer space"
+        ],
+        answer: 1 // B
+      },
+      {
+        question: "Who was the Roman governor who condemned Jesus to be crucified?",
+        options: [
+          "Herod Antipas",
+          "Pontius Pilate",
+          "Caesar Augustus",
+          "Quirinius"
+        ],
+        answer: 1 // B
+      }
+    ];
+
+    /* =========================================================
+       APP LOGIC
+       ========================================================= */
+    const LETTERS = ["A", "B", "C", "D"];
+    const FEEDBACK_DELAY_MS = 850;
+
+    // State
+    let currentIndex = 0;
+    let score = 0;
+    let locked = false;
+    let playerName = "";
+
+    // DOM
+    const screens = {
+      start: document.getElementById("screen-start"),
+      quiz: document.getElementById("screen-quiz"),
+      results: document.getElementById("screen-results")
+    };
+
+    const els = {
+      startCount: document.getElementById("start-count"),
+      playerName: document.getElementById("player-name"),
+      nameHint: document.getElementById("name-hint"),
+      btnStart: document.getElementById("btn-start"),
+      btnRestart: document.getElementById("btn-restart"),
+      btnHome: document.getElementById("btn-home"),
+      questionCounter: document.getElementById("question-counter"),
+      scoreLive: document.getElementById("score-live"),
+      progressBar: document.getElementById("progress-bar"),
+      progressFill: document.getElementById("progress-fill"),
+      questionText: document.getElementById("question-text"),
+      answers: document.getElementById("answers"),
+      resultsEmoji: document.getElementById("results-emoji"),
+      resultsMessage: document.getElementById("results-message"),
+      resultsSub: document.getElementById("results-sub"),
+      resultsScore: document.getElementById("results-score"),
+      resultsPercent: document.getElementById("results-percent")
+    };
+
+    // Init title/meta from config
+    document.title = QUIZ_TITLE;
+    document.querySelector(".quiz-title").textContent = QUIZ_TITLE;
+    document.querySelector(".quiz-desc").textContent = QUIZ_DESCRIPTION;
+    els.startCount.textContent = `${questions.length} questions`;
+
+    function showScreen(name) {
+      const current = document.querySelector(".screen.active");
+      const next = screens[name];
+      if (!next || current === next) return;
+
+      if (current) {
+        current.classList.add("leaving");
+        setTimeout(() => {
+          current.classList.remove("active", "leaving");
+          next.classList.add("active");
+        }, 200);
+      } else {
+        next.classList.add("active");
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const pct = Math.round((currentIndex / total) * 100);
+      els.progressFill.style.width = `${pct}%`;
+      els.progressBar.setAttribute("aria-valuenow", String(pct));
+      els.questionCounter.textContent = `Question ${currentIndex + 1} of ${total}`;
+      els.scoreLive.textContent = `Score: ${score}`;
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const q = questions[currentIndex];
+      updateProgress();
+      els.questionText.textContent = q.question;
+      els.answers.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-btn";
+        btn.setAttribute("data-index", String(i));
+        btn.innerHTML = `
+          <span class="answer-letter" aria-hidden="true">${LETTERS[i]}</span>
+          <span class="answer-text">${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener("click", () => selectAnswer(i));
+        els.answers.appendChild(btn);
+      });
+
+      // Focus first answer for keyboard/accessibility
+      const first = els.answers.querySelector(".answer-btn");
+      if (first) first.focus();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (locked) return;
+      locked = true;
+
+      const q = questions[currentIndex];
+      const correctIndex = q.answer;
+      const buttons = els.answers.querySelectorAll(".answer-btn");
+
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const i = Number(btn.getAttribute("data-index"));
+        if (i === correctIndex) {
+          btn.classList.add("correct");
+        } else if (i === selectedIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        score += 1;
+        els.scoreLive.textContent = `Score: ${score}`;
+      }
+
+      setTimeout(() => {
+        currentIndex += 1;
+        if (currentIndex >= questions.length) {
+          // Complete progress bar before results
+          els.progressFill.style.width = "100%";
+          els.progressBar.setAttribute("aria-valuenow", "100");
+          setTimeout(showResults, 300);
+        } else {
+          renderQuestion();
+        }
+      }, FEEDBACK_DELAY_MS);
+    }
+
+    function getResultMessage(percent, name) {
+      const who = name ? `, ${name}` : "";
+      if (percent >= 90) {
+        return {
+          emoji: "🏆",
+          message: `Outstanding${who}!`,
+          sub: name
+            ? `${name}, you really know your Bible — fantastic work!`
+            : "You really know your Bible — fantastic work!"
+        };
+      }
+      if (percent >= 75) {
+        return {
+          emoji: "🎉",
+          message: `Awesome${who}!`,
+          sub: name
+            ? `Great score, ${name} — you should be proud!`
+            : "Great score — you should be proud!"
+        };
+      }
+      if (percent >= 50) {
+        return {
+          emoji: "👍",
+          message: `Good effort${who}!`,
+          sub: "Solid work. A little more practice and you'll ace it."
+        };
+      }
+      if (percent >= 30) {
+        return {
+          emoji: "💪",
+          message: `Keep practising${who}!`,
+          sub: "You're learning — try again and beat your score."
+        };
+      }
+      return {
+        emoji: "🌱",
+        message: `Nice try${who}!`,
+        sub: "Every attempt helps you learn. Have another go!"
+      };
+    }
+
+    function clearNameError() {
+      els.playerName.classList.remove("error");
+      els.nameHint.classList.remove("visible");
+    }
+
+    function showNameError() {
+      els.playerName.classList.add("error");
+      els.nameHint.classList.add("visible");
+      els.playerName.focus();
+    }
+
+    function readPlayerName() {
+      return els.playerName.value.trim().replace(/\s+/g, " ").slice(0, 30);
+    }
+
+    function showResults() {
+      const total = questions.length;
+      const percent = Math.round((score / total) * 100);
+      const result = getResultMessage(percent, playerName);
+
+      els.resultsEmoji.textContent = result.emoji;
+      els.resultsMessage.textContent = result.message;
+      els.resultsSub.textContent = result.sub;
+      els.resultsScore.textContent = `${score}/${total}`;
+      els.resultsPercent.textContent = `${percent}%`;
+
+      showScreen("results");
+    }
+
+    function startQuiz(requireName) {
+      if (requireName) {
+        const name = readPlayerName();
+        if (!name) {
+          showNameError();
+          return;
+        }
+        playerName = name;
+        els.playerName.value = playerName;
+        clearNameError();
+      }
+
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      showScreen("quiz");
+      requestAnimationFrame(() => renderQuestion());
+    }
+
+    function goHome() {
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      showScreen("start");
+      // Keep name filled in for a quick restart
+      requestAnimationFrame(() => {
+        els.playerName.focus();
+        els.playerName.select();
+      });
+    }
+
+    // Events
+    els.btnStart.addEventListener("click", () => startQuiz(true));
+    els.btnRestart.addEventListener("click", () => startQuiz(false));
+    els.btnHome.addEventListener("click", goHome);
+
+    els.playerName.addEventListener("input", clearNameError);
+    els.playerName.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startQuiz(true);
+      }
+    });
+
+    // Keyboard: 1–4 / A–D to answer
+    document.addEventListener("keydown", (e) => {
+      if (!screens.quiz.classList.contains("active") || locked) return;
+      const map = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+      const key = e.key.toLowerCase();
+      if (key in map) {
+        e.preventDefault();
+        selectAnswer(map[key]);
+      }
+    });
+  </script>
+</body>
+</html>
