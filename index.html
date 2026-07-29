@@ -555,14 +555,21 @@
 
     .quiz-choice-emoji {
       flex-shrink: 0;
-      width: 44px;
-      height: 44px;
+      min-width: 68px;
+      min-height: 48px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.45rem;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      color: var(--primary-dark);
       background: var(--primary-soft);
       border-radius: 12px;
+      white-space: pre-line;
     }
 
     .quiz-choice-body {
@@ -707,7 +714,7 @@
         id: "baptism-to-ascension",
         title: "Baptism to Ascension",
         description: "The life of Jesus from his baptism through to his ascension - 50 questions.",
-        emoji: "✨",
+        emoji: "Under 14",
         questions: [
       {
         question: "Where was Jesus baptised by John the Baptist?",
@@ -1215,7 +1222,7 @@
         id: "beliefs-baptism-to-death",
         title: "Beliefs: Baptism to Death",
         description: "Christadelphian beliefs on Jesus from baptism through his death - 50 questions.",
-        emoji: "✝️",
+        emoji: "Older",
         questions: [
       {
         question: "Christadelphians believe Jesus inherited \"sinful flesh\" from Mary. At his baptism, what did the descending of the Holy Spirit primarily empower him to do?",
@@ -1779,7 +1786,7 @@
         btn.className = "quiz-choice";
         btn.setAttribute("data-quiz-id", quiz.id);
         btn.innerHTML = `
-          <span class="quiz-choice-emoji" aria-hidden="true">${quiz.emoji}</span>
+          <span class="quiz-choice-emoji">${escapeHtml(quiz.emoji)}</span>
           <span class="quiz-choice-body">
             <span class="quiz-choice-title">${escapeHtml(quiz.title)}</span>
             <span class="quiz-choice-desc">${escapeHtml(quiz.description)}</span>
