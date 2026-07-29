@@ -1965,6 +1965,31 @@
       showScreen("results");
     }
 
+    /* Shuffle A-D options (and fix correct index) so the right answer
+       isn't always the same letter. Fresh shuffle every time you start. */
+    function shuffleOptions(questionList) {
+      return questionList.map((q) => {
+        const items = q.options.map((text, i) => ({
+          text,
+          isCorrect: i === q.answer
+        }));
+
+        // Fisher-Yates
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = items[i];
+          items[i] = items[j];
+          items[j] = tmp;
+        }
+
+        return {
+          question: q.question,
+          options: items.map((item) => item.text),
+          answer: items.findIndex((item) => item.isCorrect)
+        };
+      });
+    }
+
     function startQuiz(quizId, skipNameCheck) {
       if (!skipNameCheck) {
         const name = readPlayerName();
@@ -1981,7 +2006,8 @@
       if (!quiz) return;
 
       activeQuiz = quiz;
-      questions = quiz.questions;
+      // Clone + shuffle so master data stays intact and letters vary each run
+      questions = shuffleOptions(quiz.questions);
       currentIndex = 0;
       score = 0;
       locked = false;
