@@ -244,11 +244,6 @@
       box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
     }
 
-    .btn-primary:hover {
-      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.45);
-      transform: translateY(-1px);
-    }
-
     .btn-primary:active { transform: scale(0.97); }
 
     .btn-secondary {
@@ -257,7 +252,15 @@
       margin-top: 12px;
     }
 
-    .btn-secondary:hover { background: #e2e8f0; }
+    /* Hover only on real pointer devices - avoids sticky blue overlays on iOS */
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        box-shadow: 0 10px 28px rgba(79, 70, 229, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary:hover { background: #e2e8f0; }
+    }
 
     /* ========== QUIZ HEADER / PROGRESS ========== */
     .quiz-header {
@@ -335,6 +338,9 @@
       border: 2.5px solid #e2e8f0;
       border-radius: var(--radius-sm);
       cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
       transition:
         border-color 0.15s ease,
         background 0.15s ease,
@@ -342,16 +348,30 @@
         box-shadow 0.15s ease;
       -webkit-user-select: none;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .answer-btn:hover:not(:disabled) {
-      border-color: var(--primary-soft);
-      background: #eef2ff;
-      transform: translateY(-1px);
+    /* Hover only on mouse/trackpad - sticky :hover on phones was leaving a blue overlay */
+    @media (hover: hover) and (pointer: fine) {
+      .answer-btn:hover:not(:disabled) {
+        border-color: var(--primary-soft);
+        background: #eef2ff;
+        transform: translateY(-1px);
+      }
     }
 
     .answer-btn:active:not(:disabled) {
       transform: scale(0.98);
+      background: #f1f5f9;
+    }
+
+    .answer-btn:focus {
+      outline: none;
+    }
+
+    .answer-btn:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
     }
 
     .answer-btn:disabled {
@@ -1187,9 +1207,12 @@
         els.answers.appendChild(btn);
       });
 
-      // Focus first answer for keyboard/accessibility
-      const first = els.answers.querySelector(".answer-btn");
-      if (first) first.focus();
+      // Keyboard only: don't auto-focus on touch (causes sticky blue focus/hover on iOS)
+      const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (canHover) {
+        const first = els.answers.querySelector(".answer-btn");
+        if (first) first.focus({ preventScroll: true });
+      }
     }
 
     function escapeHtml(str) {
