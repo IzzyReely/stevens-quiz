@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 512px; height: 512px; overflow: hidden; }
+    .icon {
+      width: 512px;
+      height: 512px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 30% 25%, #c7d2fe 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, #fde68a 0%, transparent 45%),
+        linear-gradient(145deg, #eef2ff, #c7d2fe 55%, #a5b4fc);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .badge {
+      width: 340px;
+      height: 340px;
+      border-radius: 80px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(79, 70, 229, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 6px solid rgba(79, 70, 229, 0.1);
+    }
+    .emoji { font-size: 140px; line-height: 1; }
+    .label {
+      font-size: 42px;
+      font-weight: 800;
+      color: #3730a3;
+      letter-spacing: -0.03em;
+    }
+  </style>
+</head>
+<body>
+  <div class="icon">
+    <div class="badge">
+      <div class="emoji">📖</div>
+      <div class="label">Quiz</div>
+    </div>
+  </div>
+</body>
+</html>
